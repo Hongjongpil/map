@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>국방부 측정지점 위치 지도 (hannet01)</title>
+    <style>
+        html, body { width:100%; height:100%; margin:0; padding:0; }
+        #map { width:100%; height:100%; }
+        .custom-overlay {
+            background: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            box-shadow: 0px 2px 6px rgba(0,0,0,0.2);
+            font-size: 12px;
+            font-family: sans-serif;
+            white-space: nowrap;
+        }
+    </style>
+    <script type="text/javascript" src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=12411d5a13854467a996083dfd746bde"></script>
+</head>
+<body>
+<div id="map"></div>
+
+<script>
+// PDF 원본 데이터 42개 지점 전수 반영 완료
+const locations = [
+    { address: "강원 홍천군 홍천읍 태학리 4-3", lat: 37.704950, lng: 127.907300 },
+    { address: "강원 홍천군 홍천로 658-1", lat: 37.706110, lng: 127.910280 },
+    { address: "강원 양구군 양구읍 정림리 86-1 (지점1)", lat: 38.098611, lng: 127.984722 },
+    { address: "강원 양구군 양구읍 정림리 86-1 (지점2)", lat: 38.085050, lng: 127.983700 },
+    { address: "강원 양양군 강현면 정암리 517-5", lat: 38.149720, lng: 128.605350 },
+    { address: "강원 양양군 강현면 장산리 40-3", lat: 38.145650, lng: 128.600100 },
+    { address: "강원 인제군 기린면 현리 652-19", lat: 37.955700, lng: 128.316800 },
+    { address: "강원 인제군 기린면 현리 433-1", lat: 37.958860, lng: 128.319200 },
+    { address: "강원 인제군 서화면 서화리 1146", lat: 38.253950, lng: 128.211700 },
+    { address: "강원특별자치도 인제군 서화면 서화리 1181-3", lat: 38.259000, lng: 128.209700 },
+    { address: "강원 인제군 서화면 서화리 산 184", lat: 38.267700, lng: 128.237900 },
+    { address: "강원특별자치도 인제군 서화면 서화리 582-2", lat: 38.246799, lng: 128.215900 },
+    { address: "강원 인제군 북면 월학리 351-3", lat: 38.141970, lng: 128.211850 },
+    { address: "강원 인제군 인제읍 덕산리 744-1", lat: 38.082220, lng: 128.193060 },
+    { address: "강원 인제군 서화면 천도리 1092-1", lat: 38.236620, lng: 128.232790 },
+    { address: "강원 인제군 서화면 가전리 105", lat: 38.321000, lng: 128.207000 },
+    { address: "강원 인제군 서화면 서화리 647", lat: 38.250850, lng: 128.211600 },
+    { address: "강원 인제군 서화면 가전리 산2", lat: 38.292630, lng: 128.227250 },
+    { address: "강원 인제군 서화면 서화리 1541-1(도)", lat: 38.296800, lng: 128.212443 },
+    { address: "강원 인제군 서화면 가전리 573-6", lat: 38.286110, lng: 128.186110 },
+    { address: "강원 인제군 서화면 서화리 1449", lat: 38.291200, lng: 128.210890 },
+    { address: "강원 인제군 서화면 서화리 산43", lat: 38.282428, lng: 128.203337 },
+    { address: "강원 양구군 동면 원당리 86-9", lat: 38.195650, lng: 128.075980 },
+    { address: "강원 양구군 동면 팔랑리 1182-2", lat: 38.209520, lng: 128.065640 },
+    { address: "강원 양구군 해안면 만대리 2654", lat: 38.245391, lng: 128.098820 },
+    { address: "강원 양구군 방산면 천미리 197-28", lat: 38.264861, lng: 127.876203 },
+    { address: "강원 양구군 국토정중앙면 용하리 19-3", lat: 38.115000, lng: 128.044000 },
+    { address: "강원 양구군 국토정중앙면 죽리 105-5", lat: 38.065402, lng: 127.998435 },
+    { address: "강원 양구군 양구읍 학조리 423-8", lat: 38.072789, lng: 127.984061 },
+    { address: "강원 양구군 방산면 송현리 325", lat: 38.235050, lng: 127.964700 },
+    { address: "강원 양구군 방산면 송현리 1016", lat: 38.244100, lng: 127.938200 },
+    { address: "강원 양구군 방산면 건솔리 324", lat: 38.263000, lng: 127.982700 },
+    { address: "강원 양구군 동면 월운리 439", lat: 38.228824, lng: 128.037425 },
+    { address: "강원 고성군 거진읍 석문리 417-4", lat: 38.412778, lng: 128.416800 },
+    { address: "강원 고성군 간성읍 장신리 5-4", lat: 38.359156, lng: 128.386880 },
+    { address: "강원 고성군 거진읍 송강리 476-7", lat: 38.431667, lng: 128.386111 },
+    { address: "강원 고성군 토성면 학야리 78-1", lat: 38.276100, lng: 128.504900 },
+    { address: "강원 고성군 간성읍 어천리 758-14", lat: 38.347800, lng: 128.415150 },
+    { address: "강원 고성군 현내면 명파리 230-24", lat: 38.543814, lng: 128.402511 }, // 분리 반영
+    { address: "강원 고성군 현내면 마차진리 231", lat: 38.509969, lng: 128.420583 },  // 분리 반영
+    { address: "강원 인제군 서화면 천도리 182", lat: 38.215250, lng: 128.219900 },
+    { address: "강원 양양군 강현면 상복리 514-2", lat: 38.140833, lng: 128.561050 }
+];
+
+const mapContainer = document.getElementById('map');
+const mapOption = { 
+    center: new kakao.maps.LatLng(38.15, 128.20), 
+    level: 9 
+}; 
+
+const map = new kakao.maps.Map(mapContainer, mapOption);
+const bounds = new kakao.maps.LatLngBounds();
+
+locations.forEach(loc => {
+    const markerPosition  = new kakao.maps.LatLng(loc.lat, loc.lng); 
+    
+    const marker = new kakao.maps.Marker({
+        position: markerPosition,
+        map: map
+    });
+
+    const content = `<div class="custom-overlay">${loc.address}</div>`;
+    const customOverlay = new kakao.maps.CustomOverlay({
+        content: content,
+        position: markerPosition,
+        yAnchor: 2.3
+    });
+
+    kakao.maps.event.addListener(marker, 'mouseover', function() {
+        customOverlay.setMap(map);
+    });
+    
+    kakao.maps.event.addListener(marker, 'mouseout', function() {
+        customOverlay.setMap(null);
+    });
+
+    bounds.extend(markerPosition);
+});
+
+map.setBounds(bounds);
+</script>
+</body>
+</html>

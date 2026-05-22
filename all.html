@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>카카오맵 공정 단계별 표시 (77개 지점)</title>
+    <meta charset="utf-8">
+    <style>
+        #map {
+            width: 100%;
+            height: 900px; /* 지도를 더 크게 보실 수 있도록 높이를 조절했습니다 */
+        }
+        /* 말풍선(인포윈도우) 스타일 조절 */
+        .info-window {
+            padding: 10px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+    </style>
+<script type="text/javascript" src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=12411d5a13854467a996083dfd746bde"></script>
+</head>
+<body>
+
+    <div id="map"></div>
+
+    <script>
+        const mapContainer = document.getElementById('map'); 
+        const mapOption = { 
+           center: new kakao.maps.LatLng(37.6044, 127.2241), // 초기 지도 중심점 (대한민국 중심 인근)
+            level: 11 // 77개 지점이 한눈에 들어오도록 확대 레벨 조정
+        }; 
+
+        // 지도 생성
+        const map = new kakao.maps.Map(mapContainer, mapOption);
+
+        // 이미지에서 추출한 77개 전체 데이터 리스트
+        // stage: 1 이면 1단계(빨간색 마커), stage: 2 이면 2단계(파란색 마커)
+        const locations = [
+            { lat: 37.476844, lng: 126.745667, address: "인천 부평구 일신동 326-2", stage: 1 },
+            { lat: 37.474411, lng: 126.749074, address: "인천 부평구 구산동 126-5", stage: 1 },
+            { lat: 37.4774425, lng: 127.737583, address: "인천 부평구 일신동 274-2", stage: 1 },
+            { lat: 37.306856, lng: 127.063069, address: "용인시 수지구 상현동 137", stage: 1 },
+            { lat: 37.221873, lng: 126.888398, address: "경기 화성시 효행구 비봉면 양노리 3-1", stage: 1 },
+            { lat: 37.28743021, lng: 127.227738, address: "경기 용인시 처인구 포곡읍 삼계리 223", stage: 1 },
+            { lat: 37.2821768, lng: 127.22611, address: "경기 용인시 처인구 포곡읍 전대리 546-178", stage: 1 },
+            { lat: 37.604445, lng: 127.22418, address: "경기 남양주시 와부읍 월문리 1227-2", stage: 1 },
+            { lat: 37.6103232, lng: 127.21204, address: "경기 남양주시 와부읍 율석리 159-1", stage: 1 },
+            { lat: 37.5993, lng: 127.73640, address: "강원 홍천군 남면 화전리 862-4", stage: 1 },
+            { lat: 37.5971572, lng: 127.83310, address: "강원 홍천군 남면 시동리 936-2", stage: 1 },
+            { lat: 37.164229, lng: 127.55911, address: "경기 이천시 설성면 자석리 산51", stage: 1 },
+            { lat: 37.9287808, lng: 127.7519016, address: "강원 춘천시 신북읍 율문리 264-69", stage: 1 },
+            { lat: 37.9324103, lng: 127.7578058, address: "강원 춘천시 신북읍 율문리 93-1", stage: 1 },
+            { lat: 38.08919027, lng: 127.6487488, address: "강원 화천군 하남면 계성리 산 8-2", stage: 1 },
+            { lat: 38.08147803, lng: 127.6357464, address: "강원 화천군 하남면 계성리 444-1", stage: 1 },
+            { lat: 38.1885697, lng: 127.7617703, address: "강원 화천군 화천읍 풍산리 56", stage: 1 },
+            { lat: 38.06611948, lng: 127.5479859, address: "강원 화천군 사내면 용담리 160", stage: 1 },
+            { lat: 38.120006, lng: 127.454085, address: "강원 철원군 화천읍 풍산리 산354", stage: 1 },
+            { lat: 38.26809135, lng: 127.5816309, address: "강원 철원군 근남면 마현리 61-2", stage: 1 },
+            { lat: 38.27745816, lng: 127.5426829, address: "강원 철원군 근남면 양지리 1-3", stage: 1 },
+            { lat: 36.025362, lng: 128.81517, address: "경북 영천시 화산면 대안리 1091-1", stage: 1 },
+            { lat: 36.025577, lng: 128.807457, address: "경북 영천시 신녕면 신덕리 135", stage: 1 },
+            { lat: 36.022449, lng: 128.830113, address: "경북 영천시청통면 용천리 362", stage: 1 },
+            { lat: 35.881602, lng: 127.0170, address: "전북 전주시 덕진구 도도동 606", stage: 1 },
+            { lat: 35.877978, lng: 127.015958, address: "전북 전주시 덕진구 도도동 536-22", stage: 1 },
+            { lat: 35.579826, lng: 126.809551, address: "전북 정읍시소성면 주천리 270-11", stage: 1 },
+            { lat: 35.518408, lng: 129.079151, address: "울산 울주군삼남읍 가천리 852-292", stage: 1 },
+            { lat: 36.838173, lng: 127.532392, address: "충북 진천군초평면 용정리 55-12", stage: 1 },
+            { lat: 34.888868, lng: 127.307898, address: "전남 보성군벌교읍 낙성리 107", stage: 1 },
+            { lat: 36.290712, lng: 127.549833, address: "충북 옥천군옥천읍 양수리 산47", stage: 1 },
+            { lat: 36.785886, lng: 129.445169, address: "경북 울진군 기성면 정명리 474-1", stage: 1 },
+            { lat: 35.204244, lng: 129.186674, address: "부산 기장군 기장읍 내리 59-1", stage: 1 },
+            { lat: 35.282649, lng: 128.359335, address: "경남 함안군군북면 소포리 1635", stage: 1 },
+            { lat: 35.263203, lng: 128.349508, address: "경남 함안군군북면 소포리 1643", stage: 1 },
+            { lat: 37.704950, lng: 127.907300, address: "강원 홍천군 홍천읍 태학리 4-3", stage: 1 },
+            { lat: 37.706110, lng: 127.910280, address: "강원 홍천군 홍천로 658-1", stage: 1 },
+            { lat: 38.098611, lng: 127.984722, address: "강원 양구군 양구읍 정림리 86-1", stage: 1 },
+            { lat: 38.085050, lng: 127.983700, address: "강원 양구군 양구읍 정림리 86-1", stage: 1 },
+            { lat: 38.149720, lng: 128.605350, address: "강원 양양군 강현면 정암리 517-5", stage: 1 },
+            { lat: 38.145650, lng: 128.600100, address: "강원 양양군 강현면 장산리 40-3", stage: 1 },
+            { lat: 37.955700, lng: 128.316800, address: "강원 인제군 기린면 현리 652-19", stage: 1 },
+            { lat: 37.958860, lng: 128.319200, address: "강원 인제군 기린면 현리 433-1", stage: 1 },
+            { lat: 38.253950, lng: 128.211700, address: "강원 인제군 서화면 서화리 1146", stage: 1 },
+            { lat: 38.259000, lng: 128.209700, address: "강원특별자치도 인제군 서화면 서화리 1181-3", stage: 1 },
+            { lat: 38.267700, lng: 128.237900, address: "강원 인제군 서화면 서화리 산 184", stage: 1 },
+            { lat: 38.246799, lng: 128.215900, address: "강원특별자치도 인제군 서화면 서화리 582-2", stage: 1 },
+            { lat: 38.141970, lng: 128.211850, address: "강원 인제군 북면 월학리 351-3", stage: 1 },
+            { lat: 38.082220, lng: 128.193060, address: "강원 인제군 인제읍 덕산리 744-1", stage: 1 },
+            { lat: 38.236620, lng: 128.232790, address: "강원 인제군 서화면 천도리 1092-1", stage: 1 },
+            { lat: 38.321000, lng: 128.207000, address: "강원 인제군 서화면 가전리 105", stage: 1 },
+            { lat: 38.250850, lng: 128.211600, address: "강원 인제군 서화면 서화리 647", stage: 1 },
+            { lat: 38.292630, lng: 128.227250, address: "강원 인제군 서화면 가전리 산2", stage: 1 },
+            { lat: 38.296800, lng: 128.212443, address: "강원 인제군 서화면 서화리 1541-1(도)", stage: 1 },
+            { lat: 38.286110, lng: 128.186110, address: "강원 인제군 서화면 가전리 573-6", stage: 1 },
+            { lat: 38.291200, lng: 128.210890, address: "강원 인제군 서화면 서화리 1449", stage: 1 },
+            { lat: 38.282428, lng: 128.203337, address: "강원 인제군 서화면 서화리 산43", stage: 1 },
+            { lat: 38.195650, lng: 128.075980, address: "강원 양구군 동면 원당리 86-9", stage: 1 },
+            { lat: 38.209520, lng: 128.065640, address: "강원 양구군 동면 팔랑리 1182-2", stage: 1 },
+            { lat: 38.245391, lng: 128.098820, address: "강원 양구군 해안면 만대리 2654", stage: 1 },
+            { lat: 38.264861, lng: 127.876203, address: "강원 양구군 방산면 천미리 197-28", stage: 1 },
+            { lat: 38.115000, lng: 128.044000, address: "강원 양구군 국토정중앙면 용하리 19-3", stage: 1 },
+            { lat: 38.065402, lng: 127.998435, address: "강원 양구군 국토정중앙면 죽리 105-5", stage: 1 },
+            { lat: 38.072789, lng: 127.984061, address: "강원 양구군 양구읍 학조리 423-8", stage: 1 },
+            { lat: 38.235050, lng: 127.964700, address: "강원 양구군 방산면 송현리 325", stage: 1 },
+            { lat: 38.244100, lng: 127.938200, address: "강원 양구군 방산면 송현리 1016", stage: 1 },
+            { lat: 38.263000, lng: 127.982700, address: "강원 양구군 방산면 건솔리 324", stage: 1 },
+            { lat: 38.228824, lng: 128.037425, address: "강원 양구군 동면 월운리 439", stage: 1 },
+            { lat: 38.412778, lng: 128.416800, address: "강원 고성군 거진읍 석문리 417-4", stage: 1 },
+            { lat: 38.359156, lng: 128.386880, address: "강원 고성군 간성읍 장신리 5-4", stage: 1 },
+            { lat: 38.431667, lng: 128.386111, address: "강원 고성군 거진읍 송강리 476-7", stage: 1 },
+            { lat: 38.276100, lng: 128.504900, address: "강원 고성군 토성면 학야리 78-1", stage: 1 },
+            { lat: 38.347800, lng: 128.415150, address: "강원 고성군 간성읍 어천리 758-14", stage: 1 },
+            { lat: 38.543814, lng: 128.402511, address: "강원 고성군 현내면 명파리 230-24", stage: 1 },
+            { lat: 38.509969, lng: 128.420583, address: "강원 고성군 현내면 마차진리 231", stage: 1 },
+            { lat: 38.215250, lng: 128.219900, address: "강원 인제군 서화면 천도리 182", stage: 1 },
+            { lat: 38.140833, lng: 128.561050, address: "강원 양양군 강현면 상복리 514-2", stage: 1 }
+        ];
+
+        // 공용 인포윈도우 객체 생성 (마커 클릭 시 주소 및 정보 표시 팝업)
+        const infowindow = new kakao.maps.InfoWindow({ removable: true });
+
+        // 마커 이미지 경로 및 크기 설정
+        const redMarkerSrc = 'https://t1.daumcdn.net/localimg/localimages/07/mapapidoc/marker_red.png'; // 1단계: 빨강
+        const blueMarkerSrc = 'https://t1.daumcdn.net/mapjsapi/images/marker.png'; // 2단계: 파랑
+        const imageSize = new kakao.maps.Size(33, 44); 
+
+        // 전체 데이터를 순회하며 지도에 마커 뿌리기
+        locations.forEach(function(location) {
+            const markerPosition = new kakao.maps.LatLng(location.lat, location.lng);
+            
+            // 공정 단계(stage)에 따른 마커 이미지 분기 처리
+            const imageSrc = (location.stage === 2) ? blueMarkerSrc : redMarkerSrc;
+            const markerImage = new kakao.maps.MarkerImage(imageSrc, imageSize);
+
+            // 마커 객체 생성
+            const marker = new kakao.maps.Marker({
+                position: markerPosition,
+                image: markerImage,
+                title: location.address
+            });
+
+            // 마커를 지도에 표시
+            marker.setMap(map);
+
+            // 마커 클릭 시 정보창(말풍선)을 띄우는 이벤트 등록
+            kakao.maps.event.addListener(marker, 'click', function() {
+                const content = `
+                    <div class="info-window">
+                        <strong>주소:</strong> ${location.address}<br>
+                        <strong>공정 상황:</strong> ${location.stage}단계 진행중
+                    </div>
+                `;
+                infowindow.setContent(content);
+                infowindow.open(map, marker);
+            });
+        });
+    </script>
+</body>
+</html>
